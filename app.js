@@ -275,7 +275,7 @@ function autoPlan(m){const l=lastOf(m.name);const sl=l&&setsOf(l);
   const anyMax=sl.some(s=>s.rir===0&&(s.r??0)<tgt);
   return{w:mx,n:3,label:`${mx}kgで${tgt}回×3を目指す${anyMax?"（前回は限界まで出し切れています）":""}`,up:false,base:l}}
 /* ---------- Claudeからの種目ごとのアドバイス（coach_notes、相談のたびに上書き） ---------- */
-var notes={};
+var notes={};var dropAsk=null; /* 「この種目を外す」の確認中の種目 */
 async function loadNotes(){notes=lsGet("notes",{});renderMenu();
   try{const {data,error}=await sb.from("wl_coach_notes").select("exercise,note,updated_at,target_w");if(error)throw error;
     notes=Object.fromEntries(data.map(x=>[x.exercise,{t:x.note,d:x.updated_at,w:x.target_w==null?null:+x.target_w}]));lsSet("notes",notes);renderMenu()}catch(e){console.warn("notes",e)}}
@@ -307,13 +307,17 @@ function renderMenu(){
       ${p.w!=null&&on.sets.some(x=>!x.done&&x.w!==p.w)?`<button class="ad fit" data-a="fit" data-m="${m.name}">残りのセットを目標の ${p.w}kg にそろえる</button>`:""}
       <button class="ad" data-a="add" data-m="${m.name}">＋ セットを追加</button>
       <input class="memo" data-f="memo" data-m="${m.name}" placeholder="メモ（フォーム・違和感など）" value="${esc(on.memo||"")}">
-      <button class="ad drop" data-a="drop" data-m="${m.name}">この種目を外す（入力を消す）</button></div>`}
+      ${dropAsk===m.name?`<div class="dropask"><div>この種目の入力を本当に消していいですか？</div><div class="dropbtns"><button class="no-btn" data-a="dropno" data-m="${m.name}">いいえ（残す）</button><button class="yes-btn" data-a="dropyes" data-m="${m.name}">はい、消す</button></div></div>`
+        :`<button class="ad drop" data-a="drop" data-m="${m.name}">この種目を外す（入力を消す）</button>`}</div>`}
     return `<div class="mc ${on?"on":""}"><button class="mch" data-a="tg" data-m="${m.name}"><span class="ck">${on?"✓":""}</span><span style="flex:1;min-width:0">
       <div class="nm">${m.name}${l&&l.date===$("date").value?'<span class="today">今日記録済み</span>':""}${notes[m.name]&&!on?'<span class="cn">💬</span>':""}<small>${m.part}${m.uni?"・"+uniLabel(m):""}</small></div><div class="pv">${pv}</div><div class="nx ${p.up?"up":""}">次回の目安：${esc(p.label)}</div></span>${p.w!=null?`<span class="tgt ${p.up?"up":""}"><small>目標</small><b>${p.w}</b><i>kg</i>${p.up?`<em>▲UP</em>`:""}</span>`:""}</button>${body}</div>`}).join("");
   updateSave();draftSave()}
 $("menuList").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;
   const m=findM(b.dataset.m),a=b.dataset.a,i=+b.dataset.i;
-  if(a==="drop"){const had=menuSt[m.name]&&menuSt[m.name].sets.some(x=>x.done);delete menuSt[m.name];if(!had)sessUndo();renderMenu();return}
+  if(a==="drop"){dropAsk=m.name;renderMenu();return}
+  if(a==="dropno"){dropAsk=null;renderMenu();return}
+  if(a==="dropyes"){dropAsk=null;const had=menuSt[m.name]&&menuSt[m.name].sets.some(x=>x.done);delete menuSt[m.name];if(!had)sessUndo();renderMenu();return}
+  if(dropAsk&&dropAsk!==m.name)dropAsk=null;
   if(a==="tg"){const o=menuSt[m.name];
     if(o&&(o.closed||o.sets.some(x=>x.done)||(o.memo||"").trim())){o.closed=!o.closed;renderMenu();return} /* 入力済みなら畳むだけ */
     if(o){delete menuSt[m.name];sessUndo()}else{sessMark();const tgt=m.target||TARGET;
