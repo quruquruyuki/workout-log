@@ -319,7 +319,7 @@ $("menuList").addEventListener("click",e=>{const b=e.target.closest("[data-a]");
   if(a==="dropyes"){dropAsk=null;const had=menuSt[m.name]&&menuSt[m.name].sets.some(x=>x.done);delete menuSt[m.name];if(!had)sessUndo();renderMenu();return}
   if(dropAsk&&dropAsk!==m.name)dropAsk=null;
   if(a==="tg"){const o=menuSt[m.name];
-    if(o&&(o.closed||o.sets.some(x=>x.done)||(o.memo||"").trim())){o.closed=!o.closed;renderMenu();return} /* 入力済みなら畳むだけ */
+    if(o&&(o.closed||o.edited||o.sets.some(x=>x.done)||(o.memo||"").trim())){o.closed=!o.closed;renderMenu();return} /* 少しでも触っていたら畳むだけ（消さない） */
     if(o){delete menuSt[m.name];sessUndo()}else{sessMark();const tgt=m.target||TARGET;
       const l=lastOf(m.name);const sl=l&&setsOf(l);
       const n=3; /* 毎回3セットから（必要なら＋セットを追加） */
@@ -328,7 +328,7 @@ $("menuList").addEventListener("click",e=>{const b=e.target.closest("[data-a]");
       const lr=i=>{if(!isDb(m)||!sl)return tgt;const s=sl[Math.min(i,sl.length-1)];return Math.min(DB_TOP,Math.max(tgt,s.r||tgt))};
       menuSt[m.name]={sets:Array.from({length:n},(_,i)=>({w:lw(i),r:lr(i)})),memo:""}}
     renderMenu();return}
-  const o=menuSt[m.name];if(!o)return;
+  const o=menuSt[m.name];if(!o)return;o.edited=true;
   if(a==="rir"){const s=o.sets[i];const v=+b.dataset.v;s.rir=s.rir===v?null:v;renderMenu();
     if(s.rir!=null&&tEnd&&rirRest){const len=RIR_REST[s.rir];tCur=len;tNote=`${rirOf(s.rir).l}→${len}秒`;tEnd=tStart+len*1000;renderTimer()}
     return}
@@ -343,7 +343,7 @@ $("menuList").addEventListener("click",e=>{const b=e.target.closest("[data-a]");
     else{s.r=Math.max(0,(s.r||0)+d*(m.sec?5:1))}
     if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}}
   renderMenu()});
-$("menuList").addEventListener("input",e=>{const t=e.target;if(!t.dataset.f)return;const o=menuSt[t.dataset.m];if(!o)return;
+$("menuList").addEventListener("input",e=>{const t=e.target;if(!t.dataset.f)return;const o=menuSt[t.dataset.m];if(!o)return;o.edited=true;
   if(t.dataset.f==="memo"){o.memo=t.value;draftSave();return}
   const v=parseFloat(t.value),i=+t.dataset.i,f=t.dataset.f,old=o.sets[i][f];o.sets[i][f]=isNaN(v)?null:v;
   if(f==="w")for(let k=i+1;k<o.sets.length;k++){if(o.sets[k].w===old&&!o.sets[k].done){o.sets[k].w=o.sets[i].w;
