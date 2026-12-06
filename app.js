@@ -256,7 +256,7 @@ function coachW(m){const cn=notes[m.name];if(!cn||cn.w==null||m.bw)return null;c
   if(l&&l.ts&&new Date(cn.d)<new Date(l.ts))return null;return cn.w}
 function nextPlan(m){const p=autoPlan(m);const cw=coachW(m);if(cw==null)return p;
   const l=p.base;const lastW=l?(l.weight??null):null;
-  return{...p,w:cw,n:3,up:lastW!=null&&cw>lastW,label:`${cw}kgで${m.target||TARGET}回×3（Claudeの目安）`}}
+  return{...p,w:cw,n:3,up:lastW!=null&&cw>lastW,label:`${cw}kg（Claudeの目安・回数は💬を参照）`}}
 function autoPlan(m){const l=lastOf(m.name);const sl=l&&setsOf(l);
   const tgt=m.target||TARGET;
   if(!sl)return{w:m.start??null,n:3,label:l?"前回はセット別の記録なし":m.start?`はじめて：まず${m.start}kg（${m.dbset}）`:"はじめての記録",up:false,base:l};
